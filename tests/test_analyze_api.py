@@ -54,6 +54,12 @@ async def test_analyze_requires_api_key():
     assert response.status_code == 401
 
 
+async def test_wrong_key_of_the_right_length_is_refused():
+    async with await _client() as client:
+        response = await client.get("/v1/analyses", headers={"X-API-Key": "test-kez"})
+    assert response.status_code == 401
+
+
 async def _configure_default_policy(monkeypatch, tmp_path, **overrides) -> None:
     from app.core.config import get_settings
 
