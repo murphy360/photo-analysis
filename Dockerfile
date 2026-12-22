@@ -13,7 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+# A version tag, not :latest, so a rebuild is the same uv and Dependabot proposes the bump.
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 WORKDIR /app
 
@@ -35,6 +36,9 @@ COPY tests ./tests
 RUN mkdir -p /app/data/media
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
 
 # alembic upgrade head is the real schema migration path — init_db()'s
 # create_all (app/core/db.py) only ever creates tables that don't exist yet,

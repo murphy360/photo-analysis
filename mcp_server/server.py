@@ -77,5 +77,23 @@ async def analyze_photo_url(image_url: str, source: str, tier: str | None = None
         return response.json()
 
 
+def main() -> None:
+    import uvicorn
+
+    from bearer import BearerAuth
+
+    host, port = "0.0.0.0", 8001
+    app = mcp.streamable_http_app(host=host)
+    token = os.environ.get("MCP_TOKEN", "")
+    if token:
+        app = BearerAuth(app, token)
+    elif os.environ.get("MCP_ALLOW_NO_AUTH") != "1":
+        raise SystemExit(
+            "MCP_TOKEN is not set. Set it (clients send Authorization: Bearer <token>), "
+            "or set MCP_ALLOW_NO_AUTH=1 to serve without auth on purpose."
+        )
+    uvicorn.run(app, host=host, port=port)
+
+
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", host="0.0.0.0", port=8001)
+    main()

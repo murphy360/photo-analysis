@@ -279,8 +279,10 @@ call is involved there either way.
 
 `mcp_server/` exposes three tools over streamable-HTTP, each just calling the
 REST API above: `get_analysis`, `list_recent_analyses`, `analyze_photo_url`.
-Point an MCP client at `http://<host>:8001` to ask things like "who was at
-the front door today" conversationally.
+Point an MCP client at `http://<host>:8001/mcp` to ask things like "who was at
+the front door today" conversationally. Every request needs
+`Authorization: Bearer <MCP_TOKEN>`; the adapter refuses to start without
+`MCP_TOKEN` unless `MCP_ALLOW_NO_AUTH=1` is set on purpose.
 
 ## Providers
 
